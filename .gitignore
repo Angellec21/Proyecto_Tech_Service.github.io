@@ -1,0 +1,16 @@
+# Ignore vendor dependencies when using Composer
+/vendor/
+
+# Ignore generated invoices and other output
+/secciones/Pedidos/invoices/
+
+# Local config (do not commit your real credentials)
+/config.php
+
+# IDEs, editors and system files
+/.idea/
+/.vscode/
+*.log
+*.tmp
+Thumbs.db
+node_modules/
