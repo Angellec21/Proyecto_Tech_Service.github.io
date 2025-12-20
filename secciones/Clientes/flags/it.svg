@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16" viewBox="0 0 24 16">
+  <rect width="8" height="16" x="0" fill="#009246"/>
+  <rect width="8" height="16" x="8" fill="#ffffff"/>
+  <rect width="8" height="16" x="16" fill="#ce2b37"/>
+  <text x="12" y="11" font-family="Arial, Helvetica, sans-serif" font-size="6" text-anchor="middle" fill="#000000">IT</text>
+</svg>

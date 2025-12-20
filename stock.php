@@ -16,6 +16,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         
         if ($productId > 0 && $quantity > 0) {
             try {
+                // Procesar imagen si se cargó
+                if (isset($_FILES['product_image']) && $_FILES['product_image']['tmp_name'] && is_uploaded_file($_FILES['product_image']['tmp_name'])) {
+                    $file = $_FILES['product_image'];
+                    $fecha_ = new DateTime();
+                    $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file['name']);
+                    $filename = $fecha_->getTimestamp() . '_' . $safeName;
+                    $destino = __DIR__ . '/secciones/Productos/img/' . $filename;
+                    
+                    if (move_uploaded_file($file['tmp_name'], $destino)) {
+                        $stmt = $conexion->prepare('UPDATE products SET image_url = :img WHERE product_id = :id');
+                        $stmt->execute([':img' => $filename, ':id' => $productId]);
+                    }
+                }
+                
+                // Actualizar stock
                 $stmt = $conexion->prepare('UPDATE products SET stock_quantity = stock_quantity + :qty WHERE product_id = :id');
                 $stmt->execute([':qty' => $quantity, ':id' => $productId]);
                 $message = "Se agregaron $quantity unidades al stock";
@@ -46,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 }
 
 // Obtener todos los productos
-$products = $conexion->query('SELECT p.product_id, p.name, p.price, p.stock_quantity, p.model, c.name AS category_name FROM products p JOIN categories c ON p.category_id=c.category_id ORDER BY c.name, p.name')->fetchAll();
+$products = $conexion->query('SELECT p.product_id, p.name, p.price, p.stock_quantity, p.model, p.image_url, c.name AS category_name FROM products p JOIN categories c ON p.category_id=c.category_id ORDER BY c.name, p.name')->fetchAll();
 ?>
 
 <div class="card d-flex flex-column flex-md-row align-items-md-center justify-content-between">
@@ -114,11 +129,27 @@ $products = $conexion->query('SELECT p.product_id, p.name, p.price, p.stock_quan
           <h5 class="modal-title"><?= htmlspecialchars($p['name']) ?></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
           <div class="modal-body">
             <div style="margin-bottom:12px;">
               <div class="label">Stock actual</div>
               <div style="font-size:24px; font-weight:700; color:var(--accent);"><?= (int)$p['stock_quantity'] ?> unidades</div>
+            </div>
+            
+            <!-- Imagen actual -->
+            <?php if (!empty($p['image_url'])): ?>
+              <div style="margin-bottom:12px;">
+                <div class="label">Imagen actual</div>
+                <img id="current_img_<?= $p['product_id'] ?>" src="secciones/Productos/img/<?= htmlspecialchars($p['image_url']) ?>" style="max-width:150px; height:auto; border-radius:4px;" alt="Imagen producto">
+              </div>
+            <?php endif; ?>
+            
+            <!-- Input para nueva imagen -->
+            <div style="margin-bottom:12px;">
+              <div class="label">Cambiar imagen</div>
+              <input type="file" name="product_image" id="product_image_<?= $p['product_id'] ?>" class="form-control" accept="image/*" onchange="previewImage(event, <?= $p['product_id'] ?>)">
+              <small class="form-text text-muted">JPG, PNG o GIF (opcional)</small>
+              <img id="preview_img_<?= $p['product_id'] ?>" style="display:none; max-width:150px; height:auto; border-radius:4px; margin-top:8px;" alt="Preview">
             </div>
             
             <div class="form-grid">
@@ -150,5 +181,26 @@ $products = $conexion->query('SELECT p.product_id, p.name, p.price, p.stock_quan
     </div>
   </div>
 <?php endforeach; ?>
+
+<script>
+function previewImage(event, productId) {
+    const input = event.target;
+    const preview = document.getElementById('preview_img_' + productId);
+    const currentImg = document.getElementById('current_img_' + productId);
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (currentImg) currentImg.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+        if (currentImg) currentImg.style.display = 'block';
+    }
+}
+</script>
 
 <?php include __DIR__ . '/templates/footer.php'; ?>

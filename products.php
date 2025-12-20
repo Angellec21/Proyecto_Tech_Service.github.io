@@ -40,6 +40,13 @@ if ($cat > 0) {
     <?php endif; ?>
     <?php foreach ($products as $p): ?>
       <div class="card" style="border:1px solid var(--border);">
+        <?php if (!empty($p['image_url'])): ?>
+          <div style="text-align:center; margin-bottom:12px;">
+            <img src="secciones/Productos/img/<?= htmlspecialchars($p['image_url']) ?>" 
+                 alt="<?= htmlspecialchars($p['name']) ?>" 
+                 style="max-width:100%; height:200px; object-fit:cover; border-radius:8px;">
+          </div>
+        <?php endif; ?>
         <div class="d-flex justify-content-between align-items-start mb-2">
           <h3 style="margin:0; font-size:16px;"><?= htmlspecialchars($p['name']) ?></h3>
           <?php if (!empty($p['is_bundle'])): ?>

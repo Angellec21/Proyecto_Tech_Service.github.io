@@ -1,0 +1,880 @@
+SISTEMA DE GESTIÓN PARA SERVICIO TÉCNICO DE COMPUTADORAS
+Documentación Técnica en Formato APA 7
+
+
+RESUMEN
+
+El presente documento describe el desarrollo e implementación de un Sistema de Gestión Integral para Servicio Técnico de Computadoras, diseñado específicamente para la administración de talleres de reparación y mantenimiento de equipos informáticos en Bolivia. El sistema fue desarrollado utilizando tecnologías web modernas incluyendo PHP 7.4+, MySQL/MariaDB, y frameworks de frontend como Bootstrap 5. La aplicación proporciona módulos completos para la gestión de clientes, productos, servicios, inventario, órdenes de trabajo, facturación y reportes. La arquitectura del sistema sigue el patrón MVC (Model-View-Controller) adaptado, garantizando escalabilidad, mantenibilidad y seguridad. El sistema incluye funcionalidades avanzadas como generación automática de facturas en PDF, envío de documentos por correo electrónico, control de inventarios multi-sucursal, y un panel de administración con métricas en tiempo real.
+
+Palabras clave: gestión de servicios técnicos, sistema web, PHP, MySQL, facturación electrónica, inventario
+
+
+1. INTRODUCCIÓN
+
+1.1. Descripción General del Proyecto
+
+El Sistema de Gestión para Servicio Técnico de Computadoras es una aplicación web desarrollada para facilitar la administración integral de talleres de reparación y mantenimiento de equipos informáticos. El sistema ha sido adaptado específicamente para el mercado boliviano, incorporando la moneda local (Bolivianos - Bs), códigos telefónicos (+591), y ciudades principales del país.
+
+El proyecto representa una solución completa que abarca desde la recepción de equipos hasta la entrega final al cliente, incluyendo diagnóstico, reparación, gestión de repuestos, facturación y seguimiento de pagos. La aplicación está diseñada para ser utilizada por diferentes tipos de usuarios: administradores, técnicos y personal de recepción, cada uno con permisos y funcionalidades específicas.
+
+1.2. Objetivos del Sistema
+
+1.2.1. Objetivo General
+Desarrollar un sistema web integral que automatice y optimice los procesos operativos y administrativos de un taller de servicio técnico de computadoras.
+
+1.2.2. Objetivos Específicos
+- Gestionar de manera eficiente la información de clientes y sus equipos
+- Controlar el inventario de productos y repuestos en múltiples sucursales
+- Administrar órdenes de servicio desde su creación hasta su finalización
+- Generar facturas automáticas en formato PDF
+- Proporcionar reportes y métricas para la toma de decisiones
+- Implementar un sistema de usuarios con diferentes niveles de acceso
+- Facilitar el seguimiento del estado de reparaciones y pagos
+
+
+2. MARCO TEÓRICO
+
+2.1. Tecnologías Utilizadas
+
+2.1.1. Backend
+PHP (Hypertext Preprocessor). Lenguaje de programación del lado del servidor utilizado para la lógica de negocio y procesamiento de datos. Versión requerida: 7.4 o superior.
+
+MySQL/MariaDB. Sistema de gestión de bases de datos relacional utilizado para el almacenamiento persistente de información. El sistema utiliza la base de datos "tech_service" con codificación UTF-8mb4.
+
+PDO (PHP Data Objects). Extensión de PHP utilizada para proporcionar una capa de abstracción de acceso a datos, permitiendo consultas preparadas y protección contra inyección SQL.
+
+2.1.2. Frontend
+HTML5. Lenguaje de marcado para la estructura de las páginas web.
+
+CSS3. Hojas de estilo en cascada para el diseño visual y presentación.
+
+Bootstrap 5. Framework CSS para desarrollo responsivo y componentes UI prediseñados.
+
+JavaScript. Lenguaje de programación del lado del cliente para interactividad dinámica.
+
+Bootstrap Icons. Biblioteca de iconos vectoriales para mejorar la interfaz de usuario.
+
+2.1.3. Librerías y Dependencias
+Dompdf. Librería PHP para la generación de documentos PDF a partir de HTML y CSS (v2.0+).
+
+PHPMailer. Librería PHP para el envío de correos electrónicos con soporte SMTP (v6.8+).
+
+Composer. Gestor de dependencias para PHP utilizado para manejar las librerías del proyecto.
+
+2.2. Arquitectura del Sistema
+
+El sistema implementa una arquitectura basada en el patrón MVC (Model-View-Controller) adaptado, organizando el código en las siguientes capas:
+
+Modelo (Model): Representado por las consultas SQL y operaciones de base de datos realizadas mediante PDO.
+
+Vista (View): Archivos PHP que generan HTML para la interfaz de usuario, ubicados en templates/ y secciones/.
+
+Controlador (Controller): Scripts PHP que procesan la lógica de negocio y coordinan el flujo entre modelo y vista.
+
+
+3. METODOLOGÍA
+
+3.1. Estructura del Proyecto
+
+El proyecto está organizado en los siguientes directorios y archivos principales:
+
+/proyecto_final
+├── assets/
+│   ├── styles.css          # Estilos personalizados del sistema
+│   └── theme-light.css     # Tema alternativo (claro)
+├── config/                 # Archivos de configuración
+├── includes/               # Archivos PHP incluidos
+│   ├── footer.php
+│   ├── header.php
+│   └── helpers.php
+├── libs/                   # Librerías externas
+│   ├── dompdf/             # Generación de PDF
+│   └── mail_sender.php     # Envío de correos
+├── logs/                   # Registros del sistema
+├── scripts/                # Scripts de utilidad
+│   ├── install_phpmailer.ps1
+│   ├── migrate_db.php
+│   └── tech_service_full.sql
+├── secciones/              # Módulos principales
+│   ├── admin/
+│   │   └── dashboard.php
+│   ├── cart/               # Carrito de compras
+│   ├── categorias/         # Gestión de categorías
+│   ├── Clientes/           # Gestión de clientes
+│   ├── Pedidos/            # Gestión de órdenes
+│   ├── Productos/          # Gestión de productos
+│   ├── Stores/             # Gestión de sucursales
+│   ├── tienda/
+│   └── Usuarios/           # Gestión de usuarios
+├── templates/              # Plantillas HTML
+│   ├── footer.php
+│   ├── header.php
+│   └── pagination.php
+├── vendor/                 # Dependencias de Composer
+├── auth.php                # Autenticación y autorización
+├── bd.php                  # Conexión a base de datos
+├── cart.php                # Carrito de compras
+├── catalog.php             # Catálogo de servicios
+├── config.php              # Configuración general
+├── customers.php           # Vista de clientes
+├── index.php               # Página principal/dashboard
+├── login.php               # Inicio de sesión
+├── orders.php              # Gestión de órdenes
+├── products.php            # Catálogo de productos
+├── register.php            # Registro de usuarios
+└── README.md               # Documentación
+
+3.2. Base de Datos
+
+El sistema utiliza una base de datos MySQL llamada "tech_service" con las siguientes tablas principales:
+
+3.2.1. Tabla users
+Almacena información de los usuarios del sistema (administradores, técnicos, recepción).
+
+Campos principales:
+- user_id (INT, PK, AUTO_INCREMENT): Identificador único
+- username (VARCHAR(50), UNIQUE): Nombre de usuario
+- password (VARCHAR(250)): Contraseña (almacenada en texto plano - requiere implementar hash)
+- email (VARCHAR(250), UNIQUE): Correo electrónico
+- role (VARCHAR(20)): Rol del usuario (admin, technician, frontdesk)
+- created_at (DATETIME): Fecha de creación
+
+3.2.2. Tabla customers
+Almacena información de los clientes del taller.
+
+Campos principales:
+- customer_id (INT, PK, AUTO_INCREMENT): Identificador único
+- first_name (VARCHAR(100)): Nombre
+- last_name (VARCHAR(100)): Apellido
+- phone (VARCHAR(25)): Teléfono (formato: +591 xxxxxxxxx)
+- email (VARCHAR(100), UNIQUE): Correo electrónico
+- address (VARCHAR(255)): Dirección
+- city (VARCHAR(50)): Ciudad
+- created_at (DATETIME): Fecha de registro
+
+3.2.3. Tabla products
+Catálogo de productos y repuestos.
+
+Campos principales:
+- product_id (INT, PK, AUTO_INCREMENT): Identificador único
+- name (VARCHAR(250)): Nombre del producto
+- description (TEXT): Descripción
+- model (VARCHAR(100)): Modelo
+- price (DECIMAL(10,2)): Precio en Bolivianos
+- stock_quantity (INT): Cantidad en inventario
+- category_id (INT, FK): Referencia a categoría
+- image_url (VARCHAR(250)): Ruta de la imagen
+
+3.2.4. Tabla categories
+Categorías de productos y servicios.
+
+Campos principales:
+- category_id (INT, PK, AUTO_INCREMENT): Identificador único
+- name (VARCHAR(100)): Nombre de la categoría
+- description (TEXT): Descripción
+
+3.2.5. Tabla services
+Catálogo de servicios ofrecidos.
+
+Campos principales:
+- service_id (INT, PK, AUTO_INCREMENT): Identificador único
+- name (VARCHAR(150)): Nombre del servicio
+- description (TEXT): Descripción
+- base_price (DECIMAL(10,2)): Precio base en Bolivianos
+
+3.2.6. Tabla devices
+Equipos de clientes en servicio.
+
+Campos principales:
+- device_id (INT, PK, AUTO_INCREMENT): Identificador único
+- customer_id (INT, FK): Referencia al cliente
+- device_type (VARCHAR(50)): Tipo de dispositivo
+- brand (VARCHAR(50)): Marca
+- model (VARCHAR(100)): Modelo
+- serial_number (VARCHAR(100)): Número de serie
+- password (VARCHAR(100)): Contraseña del dispositivo
+- notes (TEXT): Notas sobre el estado físico
+
+3.2.7. Tabla tickets
+Órdenes de servicio técnico.
+
+Campos principales:
+- ticket_id (INT, PK, AUTO_INCREMENT): Identificador único
+- customer_id (INT, FK): Referencia al cliente
+- device_id (INT, FK): Referencia al dispositivo
+- technician_id (INT, FK): Técnico asignado
+- status (VARCHAR(20)): Estado (Pendiente, En Proceso, Terminado, Entregado)
+- priority (VARCHAR(20)): Prioridad (Normal, Alta, Urgente)
+- problem_description (TEXT): Descripción del problema
+- diagnosis (TEXT): Diagnóstico técnico
+- total_cost (DECIMAL(10,2)): Costo total
+- created_at (DATETIME): Fecha de creación
+- updated_at (DATETIME): Última actualización
+
+3.2.8. Tabla ticket_details
+Detalles de productos y servicios en cada ticket.
+
+Campos principales:
+- detail_id (INT, PK, AUTO_INCREMENT): Identificador único
+- ticket_id (INT, FK): Referencia al ticket
+- item_type (VARCHAR(20)): Tipo (Product o Service)
+- product_id (INT, FK): Referencia a producto (opcional)
+- service_id (INT, FK): Referencia a servicio (opcional)
+- quantity (INT): Cantidad
+- unit_price (DECIMAL(10,2)): Precio unitario
+- subtotal (DECIMAL(10,2), GENERATED): Subtotal calculado
+
+3.2.9. Tabla payments
+Registro de pagos.
+
+Campos principales:
+- payment_id (INT, PK, AUTO_INCREMENT): Identificador único
+- ticket_id (INT, FK): Referencia al ticket
+- amount (DECIMAL(10,2)): Monto pagado
+- payment_method (VARCHAR(50)): Método de pago
+- payment_date (DATETIME): Fecha del pago
+
+
+4. MÓDULOS DEL SISTEMA
+
+4.1. Módulo de Autenticación y Autorización
+
+Archivo principal: auth.php, login.php, register.php
+
+Funcionalidades:
+- Inicio de sesión con usuario y contraseña
+- Registro de nuevos usuarios
+- Control de sesiones PHP
+- Verificación de roles y permisos
+- Redirección según nivel de acceso
+
+Características de seguridad:
+- Validación de credenciales
+- Control de acceso basado en roles (RBAC)
+- Protección de rutas mediante require_role()
+
+4.2. Módulo de Gestión de Clientes
+
+Ubicación: secciones/Clientes/
+
+Archivos principales:
+- index.php: Listado de clientes con paginación
+- crear.php: Formulario de registro de nuevo cliente
+- editar.php: Modificación de datos del cliente
+- eliminar.php: Eliminación de cliente
+
+Funcionalidades:
+- Registro de clientes con datos personales
+- Gestión de teléfonos con códigos de país (+591 Bolivia)
+- Asociación de equipos a clientes
+- Carga de fotografías de clientes
+- Búsqueda y filtrado de clientes
+- Visualización con banderas de país
+- Paginación de resultados (10 registros por página)
+
+Validaciones:
+- Email único en el sistema
+- Formato de teléfono boliviano
+- Campos obligatorios (nombre, apellido, email)
+
+4.3. Módulo de Gestión de Productos
+
+Ubicación: secciones/Productos/
+
+Archivos principales:
+- index.php: Listado de productos
+- crear.php: Registro de nuevo producto
+- editar.php: Modificación de producto
+- eliminar.php: Eliminación de producto
+
+Funcionalidades:
+- Catálogo completo de productos/repuestos
+- Gestión de precios en Bolivianos (Bs)
+- Control de stock disponible
+- Categorización de productos
+- Carga de imágenes de productos
+- Asignación de modelos y especificaciones
+
+Características:
+- Precio con formato decimal (2 decimales)
+- Validación de stock numérico
+- Relación con categorías
+- Vista previa de imágenes
+
+4.4. Módulo de Gestión de Categorías
+
+Ubicación: secciones/categorias/
+
+Funcionalidades:
+- Creación de categorías
+- Edición de categorías existentes
+- Eliminación de categorías
+- Clasificación de productos y servicios
+
+4.5. Módulo de Gestión de Órdenes/Pedidos
+
+Ubicación: secciones/Pedidos/
+
+Archivos principales:
+- index.php: Listado de órdenes
+- crear.php: Nueva orden de servicio
+- editar.php: Modificación de orden
+- invoice.php: Generación de factura
+- generar_factura.php: Proceso de creación de PDF
+- send_invoice.php: Envío por correo electrónico
+- ticket.php: Vista de ticket de servicio
+
+Funcionalidades:
+- Creación de órdenes de trabajo
+- Asignación de técnicos
+- Selección de productos y servicios
+- Cálculo automático de totales
+- Aplicación de descuentos
+- Generación de facturas en PDF
+- Envío de facturas por email
+- Control de estados de orden
+- Registro de pagos
+
+Estados de orden:
+- Pendiente
+- En diagnóstico
+- En reparación
+- Esperando repuestos
+- Terminado
+- Entregado
+
+Métodos de pago soportados:
+- Efectivo
+- Tarjeta
+- Transferencia
+- Yape
+
+4.6. Módulo de Gestión de Inventario Multi-Sucursal
+
+Ubicación: secciones/Stores/
+
+Funcionalidades:
+- Gestión de múltiples sucursales
+- Control de stock por sucursal
+- Transferencias entre sucursales
+- Actualización de inventarios
+- Consulta de disponibilidad
+
+4.7. Módulo de Carrito de Compras
+
+Archivo: cart.php, secciones/cart/
+
+Funcionalidades:
+- Agregar productos al carrito
+- Modificar cantidades
+- Eliminar productos
+- Visualizar total
+- Proceder al checkout
+- Gestión de sesión de carrito
+
+4.8. Módulo de Usuarios
+
+Ubicación: secciones/Usuarios/
+
+Funcionalidades:
+- Gestión de usuarios del sistema
+- Asignación de roles
+- Modificación de permisos
+- Cambio de contraseñas
+- Activación/desactivación de usuarios
+
+Roles disponibles:
+- admin: Acceso completo al sistema
+- technician: Gestión de órdenes y servicios
+- frontdesk: Recepción de equipos y atención al cliente
+
+4.9. Panel de Administración (Dashboard)
+
+Archivo: index.php
+
+Funcionalidades:
+- Métricas en tiempo real
+- Conteo de órdenes pendientes
+- Conteo de órdenes completadas
+- Listado de servicios disponibles
+- Resumen de clientes
+- Indicadores de rendimiento
+
+Visualización:
+- Cards con estadísticas
+- Tablas de datos recientes
+- Gráficas (opcional)
+- Acceso rápido a módulos
+
+
+5. FUNCIONALIDADES AVANZADAS
+
+5.1. Generación de Facturas PDF
+
+Tecnología: Dompdf 2.0+
+
+Proceso:
+1. El usuario solicita generar factura desde una orden
+2. El sistema consulta los datos de la orden, cliente e items
+3. Se genera HTML con los datos de la factura
+4. Dompdf convierte el HTML a PDF
+5. El PDF se almacena en secciones/Pedidos/invoices/
+6. Se presenta opción de descarga o visualización
+
+Componentes del PDF:
+- Encabezado con logo de empresa
+- Datos del cliente
+- Detalle de productos/servicios
+- Subtotales y descuentos
+- Total a pagar en Bolivianos
+- Información de pago
+- Pie de página con términos y condiciones
+
+5.2. Envío de Correos Electrónicos
+
+Tecnología: PHPMailer 6.8+
+
+Configuración SMTP requerida en config.php:
+- MAIL_HOST: Servidor SMTP
+- MAIL_USER: Usuario de correo
+- MAIL_PASS: Contraseña
+- MAIL_PORT: Puerto (587 para TLS)
+- MAIL_SECURE: Tipo de encriptación (tls/ssl)
+
+Funcionalidades:
+- Envío de facturas adjuntas
+- Notificaciones de cambio de estado
+- Confirmaciones de pago
+- Recordatorios de entrega
+
+5.3. Control de Acceso por Roles
+
+Implementación en auth.php:
+
+Función require_role($role):
+- Verifica sesión activa
+- Consulta rol del usuario en base de datos
+- Redirige si no tiene permisos
+- Permite acceso si cumple requisitos
+
+Ejemplo de uso:
+```php
+require_role('admin'); // Solo administradores
+```
+
+5.4. Paginación de Resultados
+
+Implementación en templates/pagination.php
+
+Características:
+- Configurable (registros por página)
+- Navegación anterior/siguiente
+- Salto a página específica
+- Indicador de página actual
+- Cálculo automático de total de páginas
+
+5.5. Gestión de Imágenes
+
+Funcionalidades:
+- Carga de imágenes de productos
+- Carga de fotografías de clientes
+- Validación de formatos (JPG, PNG, GIF)
+- Vista previa antes de guardar
+- Almacenamiento en directorios específicos
+- Redimensionamiento automático (opcional)
+
+Directorios:
+- secciones/Productos/img/: Imágenes de productos
+- secciones/Clientes/img/: Fotografías de clientes
+
+
+6. INSTALACIÓN Y CONFIGURACIÓN
+
+6.1. Requisitos del Sistema
+
+Software requerido:
+- Servidor web: Apache 2.4+ o Nginx
+- PHP: Versión 7.4 o superior (compatible con 8.x)
+- MySQL: Versión 5.7+ o MariaDB 10.3+
+- Composer: Última versión estable
+
+Extensiones PHP requeridas:
+- pdo_mysql: Para conexión a base de datos
+- mbstring: Para manejo de cadenas multibyte
+- gd o imagick: Para procesamiento de imágenes
+- fileinfo: Para detección de tipos MIME
+- zip: Para compresión (opcional)
+
+6.2. Proceso de Instalación
+
+Paso 1: Configuración del servidor
+- Instalar XAMPP o stack LAMP/WAMP
+- Iniciar servicios Apache y MySQL
+
+Paso 2: Obtención del código
+- Clonar repositorio o descargar archivos
+- Ubicar en C:\xampp\htdocs\proyecto_final
+
+Paso 3: Configuración de base de datos
+- Acceder a phpMyAdmin (http://localhost/phpmyadmin)
+- Crear base de datos "tech_service"
+- Importar scripts/tech_service_full.sql o tech_service_db.sql
+
+Paso 4: Configuración de conexión
+- Editar bd.php con credenciales locales:
+  - Servidor: 127.0.0.1
+  - Puerto: 3306
+  - Base de datos: tech_service
+  - Usuario: root
+  - Contraseña: (vacío en XAMPP por defecto)
+
+Paso 5: Instalación de dependencias
+- Abrir terminal en directorio del proyecto
+- Ejecutar: composer install
+- Verificar carpeta vendor/ creada
+
+Paso 6: Configuración general
+- Copiar config.sample.php a config.php
+- Editar config.php:
+  - BASE_URL: http://localhost/proyecto_final
+  - Configurar SMTP para correos (opcional)
+
+Paso 7: Verificación
+- Acceder a http://localhost/proyecto_final
+- Credenciales por defecto:
+  - Usuario: admin
+  - Contraseña: admin123
+
+6.3. Configuración de Correo Electrónico (Opcional)
+
+Para habilitar envío de correos:
+
+1. Configurar en config.php:
+```php
+$MAIL_HOST = 'smtp.gmail.com';
+$MAIL_USER = 'tucorreo@gmail.com';
+$MAIL_PASS = 'tu_contraseña_app';
+$MAIL_PORT = 587;
+$MAIL_SECURE = 'tls';
+```
+
+2. Para Gmail, generar contraseña de aplicación:
+   - Ir a cuenta de Google
+   - Seguridad > Verificación en dos pasos
+   - Contraseñas de aplicaciones
+   - Generar nueva contraseña
+
+3. Probar envío:
+   - Acceder a secciones/Pedidos/test_email.php?to=correo_destino
+
+
+7. USO DEL SISTEMA
+
+7.1. Inicio de Sesión
+
+1. Acceder a http://localhost/proyecto_final/login.php
+2. Ingresar credenciales:
+   - Administrador: admin / admin123
+   - Técnico: tecnico1 / tech123
+   - Recepción: recepcion / recep123
+3. El sistema redirige al dashboard según rol
+
+7.2. Gestión de Clientes
+
+Crear nuevo cliente:
+1. Ir a Clientes > Nuevo Cliente
+2. Llenar formulario:
+   - Nombre y apellido (obligatorio)
+   - Email (obligatorio y único)
+   - Teléfono con código +591
+   - Dirección
+   - País: Bolivia
+   - Ciudad: Seleccionar de lista
+3. Opcional: Cargar fotografía
+4. Guardar
+
+Editar cliente:
+1. En listado de clientes, clic en "Editar"
+2. Modificar datos necesarios
+3. Guardar cambios
+
+7.3. Gestión de Productos
+
+Crear producto:
+1. Ir a Productos > Nuevo Producto
+2. Completar información:
+   - Nombre del producto
+   - Descripción
+   - Modelo
+   - Precio en Bs (formato: 150.00)
+   - Stock inicial
+   - Categoría
+3. Cargar imagen (opcional)
+4. Guardar
+
+Actualizar stock:
+1. Ir a Stores > Ver Stocks
+2. Seleccionar sucursal
+3. Modificar cantidades
+4. Guardar cambios
+
+7.4. Crear Orden de Servicio
+
+1. Ir a Pedidos > Nueva Orden
+2. Seleccionar cliente existente o crear nuevo
+3. Seleccionar o registrar equipo
+4. Asignar técnico
+5. Describir problema reportado
+6. Agregar productos necesarios:
+   - Seleccionar producto
+   - Especificar cantidad
+   - Agregar a lista
+7. Agregar servicios
+8. Revisar total calculado
+9. Seleccionar método de pago
+10. Guardar orden
+
+7.5. Generar y Enviar Factura
+
+1. Desde listado de órdenes, clic en "Ver Factura"
+2. Revisar datos de factura generada
+3. Opciones disponibles:
+   - Descargar PDF
+   - Imprimir
+   - Enviar por correo:
+     a. Clic en "Enviar por correo"
+     b. Confirmar email del cliente
+     c. Sistema envía factura adjunta
+
+7.6. Gestión de Usuarios (Solo Admin)
+
+1. Ir a Usuarios
+2. Para crear usuario:
+   - Clic en "Nuevo Usuario"
+   - Completar datos
+   - Seleccionar rol
+   - Establecer contraseña
+   - Guardar
+
+3. Para editar:
+   - Clic en "Editar"
+   - Modificar datos necesarios
+   - Guardar cambios
+
+
+8. SEGURIDAD
+
+8.1. Consideraciones de Seguridad Implementadas
+
+- Uso de consultas preparadas (Prepared Statements) con PDO
+- Validación de entrada de datos en formularios
+- Control de sesiones PHP
+- Control de acceso basado en roles (RBAC)
+- Sanitización de salida con htmlspecialchars()
+- Validación de tipos de archivo en carga de imágenes
+
+8.2. Recomendaciones de Seguridad Pendientes
+
+CRÍTICO - Cifrado de contraseñas:
+Actualmente las contraseñas se almacenan en texto plano. Se recomienda implementar:
+```php
+// Al crear usuario
+$hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+// Al verificar login
+if (password_verify($passwordInput, $hashedPassword)) {
+    // Contraseña correcta
+}
+```
+
+Otras recomendaciones:
+- Implementar HTTPS en producción
+- Configurar límite de intentos de login
+- Implementar tokens CSRF en formularios
+- Validar y sanitizar todos los inputs del usuario
+- Mantener PHP y dependencias actualizadas
+- Configurar permisos de archivos apropiados
+- Implementar logs de auditoría
+- Realizar backups regulares de base de datos
+
+
+9. MANTENIMIENTO
+
+9.1. Respaldo de Base de Datos
+
+Método manual:
+1. Acceder a phpMyAdmin
+2. Seleccionar base de datos "tech_service"
+3. Ir a Exportar
+4. Seleccionar método: Rápido
+5. Formato: SQL
+6. Descargar archivo
+
+Método por línea de comandos:
+```bash
+mysqldump -u root -p tech_service > backup_$(date +%Y%m%d).sql
+```
+
+Restauración:
+```bash
+mysql -u root -p tech_service < backup_20251219.sql
+```
+
+9.2. Actualización del Sistema
+
+1. Realizar backup completo
+2. Descargar nueva versión
+3. Reemplazar archivos (excepto config.php)
+4. Ejecutar scripts de migración si existen
+5. Limpiar caché si aplica
+6. Probar funcionalidades críticas
+
+9.3. Logs y Monitoreo
+
+Ubicación de logs: logs/
+
+Tipos de logs:
+- Errores PHP: logs/php_errors.log
+- Accesos: logs/access.log
+- Errores de aplicación: logs/app_errors.log
+
+Revisión periódica:
+- Verificar logs semanalmente
+- Identificar patrones de error
+- Corregir problemas detectados
+
+
+10. SOLUCIÓN DE PROBLEMAS
+
+10.1. Error de Conexión a Base de Datos
+
+Síntoma: "Error de conexión a la base de datos"
+
+Soluciones:
+1. Verificar que MySQL esté ejecutándose
+2. Revisar credenciales en bd.php
+3. Confirmar que base de datos "tech_service" existe
+4. Verificar permisos de usuario MySQL
+
+10.2. Errores al Generar PDF
+
+Síntoma: PDF no se genera o aparece en blanco
+
+Soluciones:
+1. Verificar que dompdf esté instalado: vendor/dompdf/
+2. Revisar permisos de escritura en secciones/Pedidos/invoices/
+3. Verificar límites de memoria PHP (memory_limit = 256M)
+4. Revisar logs de PHP para errores específicos
+
+10.3. Correos no se Envían
+
+Síntoma: Error al enviar correo electrónico
+
+Soluciones:
+1. Verificar configuración SMTP en config.php
+2. Comprobar credenciales de correo
+3. Verificar que PHPMailer esté instalado
+4. Revisar firewall/antivirus bloqueando puerto SMTP
+5. Para Gmail, usar contraseña de aplicación
+
+10.4. Imágenes no se Cargan
+
+Síntoma: Imágenes no aparecen o dan error al subir
+
+Soluciones:
+1. Verificar permisos de escritura en directorios img/
+2. Confirmar extensiones PHP gd o imagick habilitadas
+3. Revisar tamaño máximo de archivo (upload_max_filesize en php.ini)
+4. Validar formato de imagen (JPG, PNG, GIF)
+
+
+11. CONCLUSIONES
+
+El Sistema de Gestión para Servicio Técnico de Computadoras representa una solución integral y funcional para la administración de talleres de reparación de equipos informáticos en Bolivia. El sistema cumple con los objetivos planteados, proporcionando módulos completos para la gestión de clientes, inventario, órdenes de servicio, facturación y reportes.
+
+La implementación de tecnologías web modernas como PHP 7.4+, MySQL, Bootstrap 5, y librerías especializadas (Dompdf, PHPMailer) permite ofrecer una experiencia de usuario fluida y profesional. La arquitectura del sistema, basada en principios MVC adaptados, garantiza la mantenibilidad y escalabilidad del código.
+
+Entre las principales fortalezas del sistema se destacan:
+- Interfaz intuitiva y responsiva
+- Gestión completa del ciclo de vida de órdenes de servicio
+- Generación automática de facturas en PDF
+- Control multi-sucursal de inventarios
+- Sistema de roles y permisos
+- Adaptación específica al mercado boliviano
+
+Como áreas de mejora identificadas, se recomienda:
+- Implementar cifrado de contraseñas con bcrypt/argon2
+- Agregar módulo de reportes avanzados con gráficas
+- Implementar notificaciones push o SMS
+- Desarrollar aplicación móvil complementaria
+- Agregar módulo de CRM para seguimiento de clientes
+- Implementar sistema de respaldos automatizado
+
+El sistema está en condiciones de ser desplegado en un ambiente de producción, siguiendo las recomendaciones de seguridad y configuración establecidas en este documento.
+
+
+12. REFERENCIAS
+
+Bootstrap Team. (2024). Bootstrap 5 Documentation. https://getbootstrap.com/docs/5.0/
+
+Dompdf Team. (2024). Dompdf Documentation (Version 2.0). https://github.com/dompdf/dompdf
+
+PHP Group. (2024). PHP Manual - PDO (Version 7.4). https://www.php.net/manual/en/book.pdo.php
+
+PHPMailer Team. (2024). PHPMailer Documentation (Version 6.8). https://github.com/PHPMailer/PHPMailer
+
+MySQL. (2024). MySQL 8.0 Reference Manual. Oracle Corporation. https://dev.mysql.com/doc/
+
+W3C. (2024). HTML5 Specification. World Wide Web Consortium. https://html.spec.whatwg.org/
+
+
+ANEXOS
+
+ANEXO A: Estructura Completa de Base de Datos
+
+[Ver sección 3.2 para esquema detallado de tablas]
+
+ANEXO B: Usuarios del Sistema por Defecto
+
+ID | Usuario     | Contraseña | Rol       | Email
+---|-------------|------------|-----------|---------------------------
+1  | admin       | admin123   | admin     | admin@techservice.com
+2  | tecnico1    | tech123    | technician| tecnico1@techservice.com
+3  | recepcion   | recep123   | frontdesk | recepcion@techservice.com
+
+ANEXO C: Ciudades de Bolivia Soportadas
+
+- La Paz
+- Santa Cruz de la Sierra
+- Cochabamba
+- Sucre
+- Oruro
+- Potosí
+- Tarija
+- Chuquisaca
+
+ANEXO D: Códigos de Estado de Órdenes
+
+Estado                | Descripción
+----------------------|----------------------------------------
+Pendiente             | Orden recibida, sin iniciar
+En diagnóstico        | Técnico evaluando el problema
+En reparación         | Reparación en proceso
+Esperando repuestos   | Aguardando llegada de piezas
+Terminado             | Reparación completada
+Entregado             | Equipo entregado al cliente
+Cancelado             | Orden cancelada
+
+ANEXO E: Métodos de Pago Aceptados
+
+- Efectivo
+- Tarjeta de crédito/débito
+- Transferencia bancaria
+- Yape
+- QR
+
+
+---
+Documento generado el 19 de diciembre de 2025
+Sistema de Gestión para Servicio Técnico de Computadoras
+Versión 1.0
