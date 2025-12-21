@@ -72,6 +72,18 @@ Reutiliza `secciones/Pedidos/` si quieres PDF; ajusta las consultas a `service_o
 
 ## Deployment a producción
 
+### ⚠️ IMPORTANTE: Este proyecto NO funciona en GitHub Pages
+GitHub Pages solo sirve sitios estáticos (HTML/CSS/JS). Este proyecto requiere:
+- PHP 7.4+ con PDO
+- MySQL/MariaDB
+- Servidor web (Apache/Nginx)
+
+### Opciones de hosting recomendadas para PHP:
+1. **Hosting compartido**: Hostinger, InfinityFree, 000webhost
+2. **VPS**: DigitalOcean, Linode, Vultr
+3. **Cloud**: AWS EC2, Google Cloud, Azure
+4. **Local/LAN**: XAMPP, WAMP, LAMP
+
 ### Consideraciones de seguridad
 - ✅ Cambia las credenciales de base de datos
 - ✅ Configura un usuario MySQL específico (no uses `root`)
