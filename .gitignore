@@ -6,6 +6,25 @@
 
 # Local config (do not commit your real credentials)
 /config.php
+/bd.php
+.env
+
+# Database files
+*.sql
+!tech_service_db.sql
+
+# Temporary and test files
+temp_*.php
+test_*.php
+debug_*.php
+tmp_*.php
+tmp_*.html
+
+# Archives and backups
+*.rar
+*.zip
+*.bak
+*.bak-*
 
 # IDEs, editors and system files
 /.idea/

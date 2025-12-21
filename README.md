@@ -17,10 +17,37 @@ Proyecto PHP adaptado para gestionar un taller de servicio técnico de computado
 - Servidor web local (XAMPP, WAMP, etc.) para servir la app
 
 ## Instalación y configuración local
-1. Ubicación sugerida: `C:\xampp\htdocs\proyecto_final`.
-2. Base de datos: importa `db/tech_service_schema.sql` en MySQL (`localhost:3306`).
-3. Conexión: en `bd.php` apunta a `tech_service` (ya configurado) y credenciales locales (`root` sin clave en XAMPP por defecto).
-4. Composer: si necesitas dompdf/PHPMailer ya están en `vendor/` (deja `composer install` si faltan).
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/tu-usuario/Proyecto_Tech_Service.github.io.git
+cd Proyecto_Tech_Service.github.io
+```
+
+### 2. Configurar la base de datos
+1. Importa `tech_service_db.sql` en MySQL/MariaDB
+2. Copia `bd.sample.php` como `bd.php` y ajusta las credenciales:
+   ```bash
+   cp bd.sample.php bd.php
+   ```
+3. Edita `bd.php` con tus credenciales de base de datos
+
+### 3. Configurar variables de entorno
+1. Copia `config.sample.php` como `config.php`:
+   ```bash
+   cp config.sample.php config.php
+   ```
+2. Ajusta la `BASE_URL` según tu entorno:
+   - Local: `http://localhost/Proyecto_Tech_Service.github.io`
+   - Producción: Tu dominio completo
+
+### 4. Instalar dependencias
+```bash
+composer install
+```
+
+### 5. Configuración de correo (opcional)
+Si deseas enviar facturas por correo, configura las variables MAIL_* en `config.php` o mediante variables de entorno.
 
 ## Correo / PDFs
 - dompdf y mail helper siguen disponibles si decides generar factura PDF y enviar correo; adapta `libs/` según el nuevo flujo.
@@ -39,7 +66,25 @@ El script genera un PDF mínimo y usa `libs/mail_sender.php` para intentar envia
 Reutiliza `secciones/Pedidos/` si quieres PDF; ajusta las consultas a `service_orders` y `payments`.
 
 ## Notas sobre GitHub
-- `config.php` sigue ignorado. Ajusta `$BASE_URL` a `http://localhost/proyecto_final` si usas ese path.
+- `config.php` y `bd.php` están ignorados por seguridad. Usa los archivos `.sample.php` como plantillas.
+- No commitees credenciales reales en el código
+- Los archivos temporales (`temp_*.php`, `test_*.php`) son solo para desarrollo local
+
+## Deployment a producción
+
+### Consideraciones de seguridad
+- ✅ Cambia las credenciales de base de datos
+- ✅ Configura un usuario MySQL específico (no uses `root`)
+- ✅ Actualiza `BASE_URL` en `config.php`
+- ✅ Configura SMTP real si usarás correo electrónico
+- ✅ Asegura que los archivos `.php` no sean accesibles sin autenticación
+- ✅ Habilita HTTPS en producción
+
+### Variables de entorno recomendadas
+Para mayor seguridad, usa variables de entorno en lugar de archivos de configuración:
+- `BASE_URL`: URL completa de tu aplicación
+- `MAIL_HOST`, `MAIL_USER`, `MAIL_PASS`: Configuración SMTP
+- Credenciales de BD a través de configuración del servidor
 
 ## Contribuir
 - Abre issues para bugs o features.

@@ -1,9 +1,12 @@
 <?php
+// Plantilla de configuración de base de datos
+// INSTRUCCIONES: Copia este archivo como 'bd.php' y ajusta las credenciales
+
 $servidor = '127.0.0.1';
 $puerto = '3306';
 $basededatos = 'tech_service';
 $usuario = 'root';
-$contrasenia = '';
+$contrasenia = ''; // Cambia esto en producción
 
 try {
     $dsn = "mysql:host={$servidor};port={$puerto};dbname={$basededatos};charset=utf8mb4";
